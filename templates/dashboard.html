@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVault | Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        .vault-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            padding: 2.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .section-header {
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .section-header h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <div class="logo-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </div>
+            <div class="brand-text">
+                <span class="vault-name">SecureVault</span>
+                <span class="vault-edition">Enterprise AI</span>
+            </div>
+        </div>
+        <div class="navbar-links">
+            <a href="/dashboard" class="nav-link active">Dashboard</a>
+            <a href="/analytics" class="nav-link">Analytics</a>
+            <a href="/compliance" class="nav-link">Compliance</a>
+            <a href="/profile" class="nav-link">Profile</a>
+        </div>
+        <div class="navbar-user">
+            <div class="user-info">
+                <span class="user-role">{{ user.role }}</span>
+                <span class="user-name">{{ user.full_name or 'Authorized Personnel' }}</span>
+            </div>
+            <a href="/profile" title="Manage Profile" style="color: var(--text-dim); transition: var(--transition);">
+                <img src="{{ '/static/uploads/avatars/' + user.profile_image if user.profile_image else 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user.username }}" 
+                     alt="Avatar" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-glass);">
+            </a>
+            <form action="/api/logout" method="POST" style="margin: 0;">
+                <button type="submit" class="logout-btn" title="Secure Logout">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <main class="vault-container">
+        
+        <!-- Section 1: Login History Table (Top) -->
+        <section class="card glass-panel" style="margin-bottom: 0;">
+            <div class="card-header">
+                <h3>Login History</h3>
+                <span class="badge badge-verified">Immutable Audit Trail</span>
+            </div>
+            <div class="table-container" style="max-height: 300px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Action / Event</th>
+                            <th>Timestamp (UTC)</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <div style="width: 8px; height: 8px; background: var(--primary); border-radius: 50%;"></div>
+                                    <span>User #{{ log.user_id }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <strong style="font-size: 0.85rem; color: var(--text-main);">{{ log.action }}</strong>
+                            </td>
+                            <td class="time-cell">
+                                {{ log.timestamp.strftime('%Y-%m-%d') }}
+                                <span class="time-sub">{{ log.timestamp.strftime('%H:%M:%S') }}</span>
+                            </td>
+                            <td>
+                                <span style="font-family: monospace; color: var(--warning); font-size: 0.8rem;">{{ log.ip_address }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not logs %}
+                        <tr><td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-xs);">No recent activity found.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Management Header -->
+        <div class="card glass-panel" style="padding: 1.5rem; margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 style="font-size: 1.1rem; font-weight: 600;">Vault Management</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.25rem;">Deploy and analyze new digital assets into the secure storage layer.</p>
+                </div>
+                <a href="/analytics" class="btn btn-primary" style="width: auto; padding: 0.6rem 1.5rem;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    Analyze & Upload
+                </a>
+            </div>
+        </div>
+
+        <!-- Section 2: Secure Enterprise Vault (Bottom) -->
+        <section class="card glass-panel document-vault">
+            <div class="card-header">
+                <h3>Secure Enterprise Vault</h3>
+                <div class="vault-stats">
+                    <span class="badge" style="background: rgba(99, 102, 241, 0.1); color: var(--primary);">{{ documents|length }} Objects</span>
+                </div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>Status (Uploaded – UTC)</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in documents %}
+                        <tr class="{% if doc.status == 'deleted' %}row-deleted{% endif %}">
+                            <td>
+                                <div class="file-cell">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--primary);"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                    <div class="file-info">
+                                        <span class="file-name">{{ doc.original_filename }}</span>
+                                        <span class="file-id">UID: {{ doc.id[:12] }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="display: flex; flex-direction: column; gap: 0.2rem;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        {% if doc.status == 'deleted' %}
+                                            <span class="badge badge-deleted">Purged</span>
+                                        {% else %}
+                                            {% if doc.analysis_result == 'Original' %}
+                                                <span class="badge badge-verified">Original</span>
+                                            {% else %}
+                                                <span class="badge badge-warning">Fake</span>
+                                            {% endif %}
+                                        {% endif %}
+                                        <span style="font-size: 0.85rem; color: var(--text-dim);">
+                                            {{ doc.upload_time.strftime('%Y-%m-%d') }}
+                                        </span>
+                                    </div>
+                                    <span style="font-size: 0.7rem; color: var(--text-xs); letter-spacing: 0.05em;">
+                                        STAMP: {{ doc.upload_time.strftime('%H:%M:%S') }} UTC
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="action-cell">
+                                {% if doc.status != 'deleted' %}
+                                    <div class="action-group" style="justify-content: flex-end;">
+                                        <a href="/api/view/{{ doc.id }}" target="_blank" class="icon-btn" title="View Document">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        </a>
+                                        <a href="/api/download/{{ doc.id }}" class="icon-btn" title="Download Document">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                        </a>
+                                        <button class="icon-btn delete-trigger"
+                                            {% if not doc.can_delete %}
+                                                disabled title="Restricted until expiry"
+                                            {% else %}
+                                                onclick="confirmDelete('{{ doc.id }}')" title="Delete Document"
+                                            {% endif %}>
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                        </button>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" style="text-align: center; color: var(--text-muted); padding: 3rem;">Vault environment empty. No secure objects synchronized.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Confirm Document Deletion Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content glass-panel" style="background: rgba(15, 23, 42, 0.98); border: 1px solid var(--danger);">
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <div style="width: 50px; height: 50px; background: rgba(239, 68, 68, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; color: var(--danger);">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                </div>
+                <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem;">Confirm Document Deletion</h3>
+                <p class="text-sm" style="margin-top: 0.5rem; opacity: 0.7;">This action will permanently purge the encrypted file from the storage layer. Metadata will be preserved for audit compliance.</p>
+            </div>
+            
+            <form id="deleteForm">
+                <input type="hidden" id="deleteTargetId">
+                <div class="form-group">
+                    <label>Reason for Deletion (Required for Audit Trail)</label>
+                    <input type="text" id="deleteReason" name="reason" required placeholder="e.g. Uploaded wrongly, Document Replaced..." style="background: rgba(0,0,0,0.5); border-color: var(--danger);">
+                </div>
+                <div class="modal-actions" style="margin-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-danger" style="background: var(--danger);">Confirm Deletion</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toastBox">
+        <span id="toastMsg"></span>
+    </div>
+
+    <script>
+        function parseErrorDetail(detail) {
+            if (typeof detail === 'string') return detail;
+            if (Array.isArray(detail)) return detail.map(e => e.msg || JSON.stringify(e)).join('; ');
+            if (typeof detail === 'object' && detail !== null) return detail.msg || detail.message || JSON.stringify(detail);
+            return String(detail);
+        }
+
+        function showToast(msg, success = false) {
+            const toast = document.getElementById('toastBox');
+            document.getElementById('toastMsg').textContent = parseErrorDetail(msg);
+            toast.style.display = 'flex';
+            toast.style.borderLeftColor = success ? 'var(--success)' : 'var(--danger)';
+            setTimeout(() => { toast.style.display = 'none'; }, 4500);
+        }
+
+        function confirmDelete(id) {
+            document.getElementById('deleteTargetId').value = id;
+            document.getElementById('deleteModal').classList.add('active');
+            document.getElementById('deleteReason').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+            document.getElementById('deleteReason').value = '';
+        }
+
+        const deleteForm = document.getElementById('deleteForm');
+        if (deleteForm) {
+            deleteForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id     = document.getElementById('deleteTargetId').value;
+                const reason = document.getElementById('deleteReason').value;
+
+                const formData = new FormData();
+                formData.append('reason', reason);
+
+                try {
+                    const res = await fetch(`/api/delete/${id}`, {
+                        method: 'POST',
+                        body: formData,
+                        credentials: 'include'
+                    });
+
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        closeModal();
+                        showToast(data.detail || 'Deletion restricted');
+                    } else {
+                        window.location.reload();
+                    }
+                } catch (err) {
+                    showToast('Connection error: ' + err.message);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

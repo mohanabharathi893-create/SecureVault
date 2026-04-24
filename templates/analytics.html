@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVault | Analytics</title>
+    <meta name="description" content="SecureVault Analytics – Document activity, risk scores, upload trends and vault health metrics.">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .page-header {
+            padding: 2.5rem 2.5rem 0;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .page-header h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+        .page-header p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+
+        /* ── KPI Strip ── */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            padding: 2rem 2.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .kpi-card {
+            padding: 1.4rem 1.6rem;
+            border-radius: 14px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(16px);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+        }
+        .kpi-card.blue::before   { background: linear-gradient(90deg, #6366f1, #818cf8); }
+        .kpi-card.green::before  { background: linear-gradient(90deg, #10b981, #34d399); }
+        .kpi-card.amber::before  { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .kpi-card.red::before    { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+        .kpi-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 0.6rem; }
+        .kpi-value { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+        .kpi-value.blue  { color: #818cf8; }
+        .kpi-value.green { color: #34d399; }
+        .kpi-value.amber { color: #fbbf24; }
+        .kpi-value.red   { color: #f87171; }
+        .kpi-sub  { font-size: 0.75rem; color: var(--text-xs); margin-top: 0.4rem; }
+
+        /* ── Charts Row ── */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.25rem;
+            padding: 0 2.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .chart-card {
+            padding: 1.5rem;
+            border-radius: 14px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(16px);
+        }
+        .chart-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-dim);
+            margin-bottom: 1.4rem;
+        }
+
+        /* Donut Chart */
+        .donut-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+        .donut-svg { flex-shrink: 0; }
+        .donut-legend { display: flex; flex-direction: column; gap: 0.7rem; }
+        .legend-item { display: flex; align-items: center; gap: 0.6rem; font-size: 0.82rem; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+        /* Bar Chart */
+        .bar-chart { display: flex; flex-direction: column; gap: 0.9rem; }
+        .bar-row { display: flex; flex-direction: column; gap: 0.3rem; }
+        .bar-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-dim); }
+        .bar-track { background: rgba(255,255,255,0.05); height: 8px; border-radius: 99px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 99px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+
+        /* Activity Timeline */
+        .activity-list { display: flex; flex-direction: column; gap: 0.85rem; }
+        .activity-item { display: flex; align-items: flex-start; gap: 0.9rem; }
+        .activity-icon {
+            width: 30px; height: 30px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; font-size: 0.75rem; font-weight: 700;
+        }
+        .activity-icon.upload  { background: rgba(99,102,241,0.15); color: #818cf8; }
+        .activity-icon.delete  { background: rgba(239,68,68,0.15);  color: #f87171; }
+        .activity-icon.login   { background: rgba(16,185,129,0.15); color: #34d399; }
+        .activity-icon.ai      { background: rgba(245,158,11,0.15); color: #fbbf24; }
+        .activity-icon.failed  { background: rgba(239,68,68,0.10);  color: #f87171; }
+        .activity-body { flex: 1; }
+        .activity-action { font-size: 0.82rem; font-weight: 600; color: var(--text-main); }
+        .activity-meta   { font-size: 0.72rem; color: var(--text-xs); margin-top: 2px; }
+
+        /* Second row */
+        .wide-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            padding: 1.25rem 2.5rem 2.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Risk Heatmap */
+        .risk-list { display: flex; flex-direction: column; gap: 0.7rem; }
+        .risk-row { display: flex; align-items: center; gap: 0.75rem; }
+        .risk-filename { flex: 1; font-size: 0.82rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .risk-track { width: 140px; height: 8px; background: rgba(255,255,255,0.05); border-radius: 99px; overflow: hidden; flex-shrink: 0; }
+        .risk-bar-fill { height: 100%; border-radius: 99px; }
+        .risk-score { font-size: 0.78rem; font-weight: 700; width: 38px; text-align: right; flex-shrink: 0; }
+        .risk-low  { background: var(--success); }
+        .risk-mid  { background: var(--warning); }
+        .risk-high { background: var(--danger); }
+
+        /* Upload Timeline bars */
+        .timeline-chart { display: flex; align-items: flex-end; gap: 6px; height: 100px; }
+        .timeline-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .timeline-bar { width: 100%; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #6366f1, #4f46e5); min-height: 4px; transition: height 0.8s ease; }
+        .timeline-label { font-size: 0.6rem; color: var(--text-xs); }
+        .timeline-count { font-size: 0.65rem; font-weight: 700; color: var(--text-dim); }
+
+        .section-spacer { margin-top: 1.4rem; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <div class="logo-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </div>
+            <div class="brand-text">
+                <span class="vault-name">SecureVault</span>
+                <span class="vault-edition">Enterprise AI</span>
+            </div>
+        </div>
+        <div class="navbar-links">
+            <a href="/dashboard" class="nav-link">Dashboard</a>
+            <a href="/analytics" class="nav-link active">Analytics</a>
+            <a href="/compliance" class="nav-link">Compliance</a>
+            <a href="/profile" class="nav-link">Profile</a>
+        </div>
+        <div class="navbar-user">
+            <div class="user-info">
+                <span class="user-role">{{ user.role }}</span>
+                <span class="user-name">{{ user.full_name or 'Authorized Personnel' }}</span>
+            </div>
+            <a href="/profile" title="Manage Profile" style="color: var(--text-dim); transition: var(--transition);">
+                <img src="{{ '/static/uploads/avatars/' + user.profile_image if user.profile_image else 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user.username }}" 
+                     alt="Avatar" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-glass);">
+            </a>
+            <form action="/api/logout" method="POST" style="margin: 0;">
+                <button type="submit" class="logout-btn" title="Secure Logout">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1>📊 Analytics Overview</h1>
+        <p>Real-time vault intelligence — document activity, risk distribution, and system health</p>
+    </div>
+
+    <!-- AI Contract Risk Analyzer Migration -->
+    <div style="max-width: 1600px; margin: 2rem auto; padding: 0 2.5rem;">
+        <div class="card analyzer-card glass-panel" id="analyzerSection">
+            <div class="card-header">
+                <h3>AI Contract Risk Analyzer</h3>
+                <span class="status-dot pulse"></span>
+            </div>
+            
+            <!-- Step 1: Upload -->
+            <div id="uploadStep">
+                <form id="analyzeForm">
+                    <div class="file-drop-area" id="dropzone">
+                        <input type="file" id="documentFile" name="file" accept=".pdf, .docx" required>
+                        <div class="upload-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        </div>
+                        <p id="fileNameDisplay">Drop contract here or click to browse</p>
+                        <span class="file-hint">Neural logic will verify authenticity (PDF/DOCX)</span>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="analyzeBtn">
+                        <span id="analyzeSpinner" class="spinner" style="display: none;"></span>
+                        <span id="analyzeBtnText">Begin AI Analysis</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Step 2: Results & Confirmation -->
+            <div id="resultStep" style="display: none;">
+                <div class="analysis-results">
+                    <div class="result-header">
+                        <div id="analysisBadge" class="badge">ANALYSIS COMPLETE</div>
+                        <h4 id="analyzedFilename">contract_spec.pdf</h4>
+                    </div>
+                    
+                    <div class="result-box">
+                        <div class="result-item">
+                            <span class="label">Authenticity Status</span>
+                            <span id="authStatus" class="value text-success">Original</span>
+                        </div>
+                        <div class="result-item" style="text-align: right;">
+                            <span class="label">Processing Node</span>
+                            <span class="value">Neural-7</span>
+                        </div>
+                    </div>
+
+                    <!-- Authenticity Score -->
+                    <div style="margin-bottom: 2rem;">
+                        <div class="risk-label">
+                            <span id="scoreLabel">Authenticity Score</span>
+                            <span id="riskValue">0%</span>
+                        </div>
+                        <div class="risk-meter-container" style="background: rgba(0,0,0,0.3); height: 8px; border-radius: 99px; overflow: hidden; margin-top: 0.5rem;">
+                            <div id="riskMeter" class="risk-meter-fill" style="height:100%; width:0%; transition: width 1s ease; background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);"></div>
+                        </div>
+                        <div id="analysisExplanation" style="margin-top: 1.25rem; font-size: 0.85rem; padding: 1rem; background: rgba(255,255,255,0.03); border-radius: 8px; border-left: 4px solid #6366f1; color: var(--text-dim); line-height: 1.5; display: none;">
+                        </div>
+                    </div>
+
+                    <!-- Structural Breakdown -->
+                    <div class="analysis-breakdown" id="breakdownList">
+                        <!-- Items injected via JS -->
+                    </div>
+
+                    <form id="saveForm" class="save-confirmation" style="margin-top: 2rem; border-top: 1px solid var(--border-glass); padding-top: 1.5rem;">
+                        <input type="hidden" id="confirmTempId" name="temp_id">
+                        <input type="hidden" id="confirmFilename" name="filename">
+                        <input type="hidden" id="confirmAnalysis" name="analysis_result">
+                        
+                        <div class="form-group">
+                            <label for="expiryDate">Contract Expiry / End Date</label>
+                            <div class="input-with-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: absolute; left: 1rem;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                <input type="date" id="expiryDate" name="expiry_date" required style="width:100%; padding: 0.85rem 1rem 0.85rem 2.8rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-glass); border-radius: var(--radius-sm); color: white; outline: none;">
+                            </div>
+                        </div>
+
+                        <div class="action-buttons" style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
+                            <button type="button" class="btn btn-secondary" onclick="resetAnalyzer()">Discard</button>
+                            <button type="submit" class="btn btn-success" id="saveBtn">
+                                <span id="saveSpinner" class="spinner" style="display: none;"></span>
+                                Store in Vault
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="kpi-grid">
+        <div class="kpi-card blue">
+            <div class="kpi-label">Total Documents</div>
+            <div class="kpi-value blue">{{ stats.total }}</div>
+            <div class="kpi-sub">All-time vault objects</div>
+        </div>
+        <div class="kpi-card green">
+            <div class="kpi-label">Verified Original</div>
+            <div class="kpi-value green">{{ stats.originals }}</div>
+            <div class="kpi-sub">AI-confirmed authentic</div>
+        </div>
+        <div class="kpi-card amber">
+            <div class="kpi-label">Flagged / Fake</div>
+            <div class="kpi-value amber">{{ stats.fakes }}</div>
+            <div class="kpi-sub">High-risk documents detected</div>
+        </div>
+        <div class="kpi-card red">
+            <div class="kpi-label">Purged / Deleted</div>
+            <div class="kpi-value red">{{ stats.deleted }}</div>
+            <div class="kpi-sub">Securely removed from vault</div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="charts-grid">
+
+        <!-- Donut: Authenticity Split -->
+        <div class="chart-card">
+            <div class="chart-title">🔍 Authenticity Distribution</div>
+            <div class="donut-wrap">
+                <svg class="donut-svg" width="110" height="110" viewBox="0 0 110 110">
+                    <circle cx="55" cy="55" r="40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="18"/>
+                    <!-- Original arc (green) -->
+                    <circle cx="55" cy="55" r="40" fill="none" stroke="#10b981" stroke-width="18"
+                        stroke-dasharray="{{ stats.orig_pct * 2.513 }} 251.3"
+                        stroke-dashoffset="62.8" stroke-linecap="round"
+                        transform="rotate(-90 55 55)"/>
+                    <!-- Fake arc (amber) -->
+                    <circle cx="55" cy="55" r="40" fill="none" stroke="#f59e0b" stroke-width="18"
+                        stroke-dasharray="{{ stats.fake_pct * 2.513 }} 251.3"
+                        stroke-dashoffset="{{ (62.8 - stats.orig_pct * 2.513) }}" stroke-linecap="round"
+                        transform="rotate(-90 55 55)" style="opacity:0.8"/>
+                    <text x="55" y="51" text-anchor="middle" fill="white" font-size="13" font-weight="800">{{ stats.active }}</text>
+                    <text x="55" y="64" text-anchor="middle" fill="#94a3b8" font-size="7">Active</text>
+                </svg>
+                <div class="donut-legend">
+                    <div class="legend-item"><span class="legend-dot" style="background:#10b981"></span> Original ({{ stats.originals }})</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span> Flagged ({{ stats.fakes }})</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#ef4444"></span> Purged ({{ stats.deleted }})</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bar: Action Breakdown -->
+        <div class="chart-card">
+            <div class="chart-title">⚡ Action Breakdown</div>
+            <div class="bar-chart" id="actionBarChart">
+                {% for action_stat in action_stats %}
+                <div class="bar-row">
+                    <div class="bar-meta">
+                        <span>{{ action_stat.label }}</span>
+                        <span style="font-weight:700;color:var(--text-main)">{{ action_stat.count }}</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width:{{ action_stat.pct }}%; background:{{ action_stat.color }}"></div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% if not action_stats %}
+                <div style="color:var(--text-xs); font-size:0.85rem; text-align:center; padding:1rem 0;">No audit actions recorded yet</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Activity Timeline -->
+        <div class="chart-card">
+            <div class="chart-title">🕐 Recent Activity</div>
+            <div class="activity-list">
+                {% for log in recent_logs %}
+                <div class="activity-item">
+                    <div class="activity-icon {{ log.icon_class }}">{{ log.icon }}</div>
+                    <div class="activity-body">
+                        <div class="activity-action">{{ log.action }}</div>
+                        <div class="activity-meta">UID {{ log.user_id }} · {{ log.ip_address }} · {{ log.time_str }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% if not recent_logs %}
+                <div style="color:var(--text-xs); font-size:0.85rem; text-align:center; padding:1rem 0;">No recent activity</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="wide-grid">
+
+        <!-- Risk Heatmap -->
+        <div class="chart-card">
+            <div class="chart-title">🎯 Document Risk Scores</div>
+            {% if risk_docs %}
+            <div class="risk-list">
+                {% for doc in risk_docs %}
+                <div class="risk-row">
+                    <span class="risk-filename">{{ doc.name }}</span>
+                    <div class="risk-track">
+                        <div class="risk-bar-fill {% if doc.risk < 40 %}risk-low{% elif doc.risk < 70 %}risk-mid{% else %}risk-high{% endif %}"
+                             style="width: {{ doc.risk }}%"></div>
+                    </div>
+                    <span class="risk-score {% if doc.risk < 40 %}text-success{% elif doc.risk < 70 %}" style="color:var(--warning){% else %}text-danger{% endif %}">
+                        {{ doc.risk }}%
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="color:var(--text-xs); font-size:0.85rem; text-align:center; padding:2rem 0;">
+                No AI-analyzed documents yet.<br>Upload a contract via Dashboard to see risk data.
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Upload Timeline -->
+        <div class="chart-card">
+            <div class="chart-title">📅 Upload Activity (Last 7 Days)</div>
+            <div class="timeline-chart" id="timelineChart">
+                {% for day in upload_timeline %}
+                <div class="timeline-bar-wrap">
+                    <div class="timeline-count">{{ day.count }}</div>
+                    <div class="timeline-bar" style="height: {{ day.height }}px;"></div>
+                    <div class="timeline-label">{{ day.label }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="section-spacer"></div>
+            <div style="display:flex; gap:1.5rem; flex-wrap:wrap;">
+                <div style="font-size:0.8rem; color:var(--text-dim)">📤 <strong style="color:var(--text-main)">{{ stats.total }}</strong> total uploads</div>
+                <div style="font-size:0.8rem; color:var(--text-dim)">🗓️ <strong style="color:var(--text-main)">{{ stats.expiring_soon }}</strong> expiring in 30 days</div>
+                <div style="font-size:0.8rem; color:var(--text-dim)">🔐 <strong style="color:var(--text-main)">{{ stats.users }}</strong> registered users</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toastBox">
+        <span id="toastMsg"></span>
+    </div>
+
+    <script>
+        function showToast(msg, success = false) {
+            const toast = document.getElementById('toastBox');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.style.display = 'flex';
+            toast.style.borderLeftColor = success ? '#10b981' : '#ef4444';
+            setTimeout(() => { toast.style.display = 'none'; }, 4500);
+        }
+
+        // --- Analyzer Core Logic ---
+        const fileInput = document.getElementById('documentFile');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const analyzeForm = document.getElementById('analyzeForm');
+        const saveForm = document.getElementById('saveForm');
+        const uploadStep = document.getElementById('uploadStep');
+        const resultStep = document.getElementById('resultStep');
+
+        if (fileInput) {
+            fileInput.addEventListener('change', e => {
+                if (e.target.files.length > 0) {
+                    fileNameDisplay.textContent = e.target.files[0].name;
+                    fileNameDisplay.classList.add('selected');
+                }
+            });
+        }
+
+        if (analyzeForm) {
+            analyzeForm.addEventListener('submit', async e => {
+                e.preventDefault();
+                const btn = document.getElementById('analyzeBtn');
+                const btnText = document.getElementById('analyzeBtnText');
+                const spinner = document.getElementById('analyzeSpinner');
+
+                btnText.textContent = 'Neural Processing...';
+                spinner.style.display = 'inline-block';
+                btn.disabled = true;
+
+                const formData = new FormData(analyzeForm);
+                try {
+                    const res = await fetch('/api/analyze', { method: 'POST', body: formData });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.detail || 'Analysis Failed');
+                    showResult(data);
+                } catch (err) {
+                    showToast(err.message);
+                } finally {
+                    btnText.textContent = 'Begin AI Analysis';
+                    spinner.style.display = 'none';
+                    btn.disabled = false;
+                }
+            });
+        }
+
+        function showResult(data) {
+            uploadStep.style.display = 'none';
+            resultStep.style.display = 'block';
+            document.getElementById('analyzedFilename').textContent = data.filename;
+            const authStatus = document.getElementById('authStatus');
+            authStatus.textContent = data.analysis_result;
+            authStatus.className = 'value ' + (data.analysis_result === 'Original' ? 'text-success' : 'text-danger');
+            
+            const report = data.report || {};
+            const authenticityScore = report.authenticity_score || 0;
+            document.getElementById('riskValue').textContent = authenticityScore + '%';
+            
+            const meter = document.getElementById('riskMeter');
+            setTimeout(() => { meter.style.width = authenticityScore + '%'; }, 100);
+
+            // Explanation
+            if (report.explanation) {
+                const expDiv = document.getElementById('analysisExplanation');
+                expDiv.textContent = report.explanation;
+                expDiv.style.display = 'block';
+            }
+
+            const breakdownList = document.getElementById('breakdownList');
+            const factors = report.factors || [];
+            
+            breakdownList.innerHTML = factors.map(f => `
+                <div class="breakdown-item" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; padding: 0.5rem; background: rgba(255,255,255,0.03); border-radius: 8px; font-size:0.85rem;">
+                    <div style="display:flex; align-items:center; gap:0.6rem;">
+                        <span>${f.icon}</span>
+                        <div style="display:flex; flex-direction:column;">
+                            <span style="color:var(--text-main); font-weight:600;">${f.name}</span>
+                            <span style="font-size:0.7rem; color:var(--text-xs);">Weight: ${f.weight}%</span>
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-weight:700; color:${f.score > 60 ? 'var(--success)' : (f.score > 30 ? 'var(--warning)' : 'var(--danger)')}">${f.score}%</div>
+                        <div style="font-size:0.65rem; color:var(--text-xs);">${f.status}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('confirmTempId').value = data.temp_id;
+            document.getElementById('confirmFilename').value = data.filename;
+            document.getElementById('confirmAnalysis').value = data.analysis_result;
+        }
+
+        function resetAnalyzer() {
+            uploadStep.style.display = 'block';
+            resultStep.style.display = 'none';
+            analyzeForm.reset();
+            fileNameDisplay.textContent = 'Drop contract here or click to browse';
+            fileNameDisplay.classList.remove('selected');
+        }
+
+        if (saveForm) {
+            saveForm.addEventListener('submit', async e => {
+                e.preventDefault();
+                const btn = document.getElementById('saveBtn');
+                const spinner = document.getElementById('saveSpinner');
+                btn.disabled = true;
+                spinner.style.display = 'inline-block';
+
+                const formData = new FormData(saveForm);
+                try {
+                    const res = await fetch('/api/confirm-save', { method: 'POST', body: formData });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.detail || 'Save Failed');
+                    showToast('Saved to Vault!', true);
+                    setTimeout(() => window.location.href = '/dashboard', 1000);
+                } catch (err) {
+                    showToast(err.message);
+                } finally {
+                    btn.disabled = false;
+                    spinner.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

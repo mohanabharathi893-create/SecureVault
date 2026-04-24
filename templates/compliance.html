@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVault | Compliance</title>
+    <meta name="description" content="SecureVault Compliance – Policy enforcement status, audit trail, encryption health and regulatory posture.">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .page-header {
+            padding: 2.5rem 2.5rem 0;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .page-header h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.03em; }
+        .page-header p  { color: var(--text-dim); font-size: 0.9rem; margin-top: 0.3rem; }
+
+        /* ── Compliance Score Banner ── */
+        .score-banner {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            padding: 2rem 2.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .score-ring-wrap { position: relative; flex-shrink: 0; }
+        .score-ring-wrap svg { display: block; }
+        .score-ring-text {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .score-number { font-size: 2.2rem; font-weight: 900; letter-spacing: -0.04em; }
+        .score-label  { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); }
+        .score-detail { flex: 1; }
+        .score-title  { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.4rem; }
+        .score-desc   { font-size: 0.88rem; color: var(--text-dim); line-height: 1.6; max-width: 500px; }
+
+        /* ── Policy Checks ── */
+        .compliance-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            padding: 0 2.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .policy-card {
+            padding: 1.5rem;
+            border-radius: 14px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(16px);
+        }
+        .policy-title {
+            font-size: 0.85rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--text-dim); margin-bottom: 1.2rem;
+        }
+        .policy-list { display: flex; flex-direction: column; gap: 0.85rem; }
+        .policy-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+        .policy-name { font-size: 0.88rem; color: var(--text-main); display: flex; align-items: center; gap: 0.55rem; }
+        .policy-icon { font-size: 1rem; }
+        .policy-status {
+            display: flex; align-items: center; gap: 0.4rem;
+            font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+            padding: 0.3rem 0.75rem; border-radius: 99px;
+        }
+        .status-ok     { background: rgba(16,185,129,0.12); color: var(--success); }
+        .status-warn   { background: rgba(245,158,11,0.12); color: var(--warning); }
+        .status-fail   { background: rgba(239,68,68,0.12);  color: var(--danger);  }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+        /* ── Audit Log Table ── */
+        .audit-section {
+            padding: 1.25rem 2.5rem 2.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .audit-card {
+            padding: 1.5rem;
+            border-radius: 14px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(16px);
+        }
+        .audit-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1.2rem;
+        }
+        .audit-title  { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+        .audit-count  { font-size: 0.8rem; color: var(--text-xs); }
+
+        .audit-table  { width: 100%; border-collapse: separate; border-spacing: 0 0.5rem; }
+        .audit-table th {
+            font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.07em; color: var(--text-xs); padding: 0.5rem 1rem; text-align: left;
+        }
+        .audit-table td {
+            padding: 0.85rem 1rem; font-size: 0.82rem;
+            background: rgba(255,255,255,0.025);
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+        .audit-table td:first-child { border-radius: 8px 0 0 8px; }
+        .audit-table td:last-child  { border-radius: 0 8px 8px 0; }
+
+        .action-pill {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            padding: 0.25rem 0.65rem; border-radius: 99px;
+            font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+        }
+        .pill-upload  { background: rgba(99,102,241,0.12); color: #818cf8; }
+        .pill-delete  { background: rgba(239,68,68,0.12);  color: #f87171; }
+        .pill-login   { background: rgba(16,185,129,0.12); color: #34d399; }
+        .pill-logout  { background: rgba(148,163,184,0.1); color: #94a3b8; }
+        .pill-ai      { background: rgba(245,158,11,0.12); color: #fbbf24; }
+        .pill-failed  { background: rgba(239,68,68,0.08);  color: #f87171; border: 1px solid rgba(239,68,68,0.2); }
+
+        /* ── Expiry Tracker ── */
+        .expiry-section {
+            padding: 0 2.5rem 1.25rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .expiry-list { display: flex; flex-direction: column; gap: 0.7rem; }
+        .expiry-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+            padding: 0.85rem 1rem; border-radius: 10px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+        .expiry-filename { font-size: 0.85rem; font-weight: 600; color: var(--text-main); flex: 1; }
+        .expiry-date     { font-size: 0.78rem; color: var(--text-dim); }
+        .expiry-badge    { padding: 0.25rem 0.65rem; border-radius: 99px; font-size: 0.7rem; font-weight: 700; }
+        .expiry-soon      { background: rgba(245,158,11,0.12); color: var(--warning); }
+        .expiry-ok        { background: rgba(16,185,129,0.10); color: var(--success); }
+        .expiry-expired   { background: rgba(239,68,68,0.12);  color: var(--danger);  }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <div class="logo-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </div>
+            <div class="brand-text">
+                <span class="vault-name">SecureVault</span>
+                <span class="vault-edition">Enterprise AI</span>
+            </div>
+        </div>
+        <div class="navbar-links">
+            <a href="/dashboard" class="nav-link">Dashboard</a>
+            <a href="/analytics" class="nav-link">Analytics</a>
+            <a href="/compliance" class="nav-link active">Compliance</a>
+            <a href="/profile" class="nav-link">Profile</a>
+        </div>
+        <div class="navbar-user">
+            <div class="user-info">
+                <span class="user-role">{{ user.role }}</span>
+                <span class="user-name">{{ user.full_name or 'Authorized Personnel' }}</span>
+            </div>
+            <a href="/profile" title="Manage Profile" style="color: var(--text-dim); transition: var(--transition);">
+                <img src="{{ '/static/uploads/avatars/' + user.profile_image if user.profile_image else 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user.username }}" 
+                     alt="Avatar" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-glass);">
+            </a>
+            <form action="/api/logout" method="POST" style="margin: 0;">
+                <button type="submit" class="logout-btn" title="Secure Logout">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1>🛡️ Compliance Center</h1>
+        <p>Policy enforcement, full audit trail, encryption health and expiry management</p>
+    </div>
+
+    <!-- Compliance Score Banner -->
+    <div class="score-banner">
+        <div class="score-ring-wrap">
+            <svg width="120" height="120" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="12"/>
+                <circle cx="60" cy="60" r="50" fill="none"
+                    stroke="{{ '#10b981' if compliance_score >= 80 else ('#f59e0b' if compliance_score >= 50 else '#ef4444') }}"
+                    stroke-width="12"
+                    stroke-dasharray="{{ (compliance_score / 100) * 314.16 }} 314.16"
+                    stroke-dashoffset="78.54"
+                    stroke-linecap="round"
+                    transform="rotate(-90 60 60)"/>
+            </svg>
+            <div class="score-ring-text">
+                <span class="score-number" style="color:{{ '#10b981' if compliance_score >= 80 else ('#f59e0b' if compliance_score >= 50 else '#ef4444') }}">{{ compliance_score }}%</span>
+                <span class="score-label">Score</span>
+            </div>
+        </div>
+        <div class="score-detail">
+            <div class="score-title">
+                {% if compliance_score >= 80 %}✅ Compliant{% elif compliance_score >= 50 %}⚠️ Needs Attention{% else %}🚨 Action Required{% endif %}
+            </div>
+            <div class="score-desc">
+                Your SecureVault instance is operating with
+                {% if compliance_score >= 80 %}strong security posture. All critical policies are enforced and audit integrity is maintained.
+                {% elif compliance_score >= 50 %}moderate compliance. Some policy checks require attention to reach full posture.
+                {% else %}significant compliance gaps. Review failed policy checks below and take corrective action immediately.
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Policy & Expiry row -->
+    <div class="compliance-grid">
+
+        <!-- Security Policies -->
+        <div class="policy-card">
+            <div class="policy-title">🔐 Security Policy Checks</div>
+            <div class="policy-list">
+                <div class="policy-item">
+                    <span class="policy-name"><span class="policy-icon">🔒</span> AES-256 File Encryption</span>
+                    <span class="policy-status status-ok"><span class="status-dot"></span> Active</span>
+                </div>
+                <div class="policy-item">
+                    <span class="policy-name"><span class="policy-icon">🔑</span> JWT Authentication</span>
+                    <span class="policy-status status-ok"><span class="status-dot"></span> Enforced</span>
+                </div>
+                <div class="policy-item">
+                    <span class="policy-name"><span class="policy-icon">🤖</span> AI Document Verification</span>
+                    <span class="policy-status status-ok"><span class="status-dot"></span> Enabled</span>
+                </div>
+                <div class="policy-item">
+                    <span class="policy-name"><span class="policy-icon">🕵️</span> Audit Logging</span>
+                    <span class="policy-status status-ok"><span class="status-dot"></span> Immutable</span>
+                </div>
+                <div class="policy-item">
+                    <span class="policy-name"><span class="policy-icon">📅</span> 24h Deletion Hold Policy</span>
+                    <span class="policy-status status-ok"><span class="status-dot"></span> Enforced</span>
+                </div>
+                <div class="policy-item">
+                    <span class="policy-name"><span class="policy-icon">🛡️</span> Tamper Hash Detection</span>
+                    <span class="policy-status status-ok"><span class="status-dot"></span> Active</span>
+                </div>
+                <div class="policy-item">
+                    <span class="policy-name"><span class="policy-icon">⚠️</span> Fake Docs in Vault</span>
+                    {% if policy.has_fakes %}
+                    <span class="policy-status status-warn"><span class="status-dot"></span> {{ policy.fake_count }} Found</span>
+                    {% else %}
+                    <span class="policy-status status-ok"><span class="status-dot"></span> None</span>
+                    {% endif %}
+                </div>
+                <div class="policy-item">
+                    <span class="policy-name"><span class="policy-icon">🔓</span> Failed Login Attempts (24h)</span>
+                    {% if policy.failed_logins > 5 %}
+                    <span class="policy-status status-warn"><span class="status-dot"></span> {{ policy.failed_logins }} Attempts</span>
+                    {% elif policy.failed_logins > 0 %}
+                    <span class="policy-status status-warn"><span class="status-dot"></span> {{ policy.failed_logins }} Attempts</span>
+                    {% else %}
+                    <span class="policy-status status-ok"><span class="status-dot"></span> None</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Expiry Tracker -->
+        <div class="policy-card">
+            <div class="policy-title">📆 Contract Expiry Tracker</div>
+            {% if expiry_docs %}
+            <div class="expiry-list">
+                {% for doc in expiry_docs %}
+                <div class="expiry-row">
+                    <span class="expiry-filename">{{ doc.name }}</span>
+                    <span class="expiry-date">{{ doc.expiry_str }}</span>
+                    <span class="expiry-badge {{ doc.badge_class }}">{{ doc.status_label }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="color:var(--text-xs);font-size:0.85rem;text-align:center;padding:2rem 0;">
+                No documents with expiry dates set.<br>Assign expiry dates when storing contracts in the vault.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Full Audit Log Table -->
+    <div class="audit-section">
+        <div class="audit-card">
+            <div class="audit-header">
+                <div class="audit-title">📋 Full Audit Trail</div>
+                <div class="audit-count">{{ all_logs|length }} records (last 50)</div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="audit-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Action</th>
+                            <th>User ID</th>
+                            <th>Target</th>
+                            <th>IP Address</th>
+                            <th>Timestamp (UTC)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in all_logs %}
+                        <tr>
+                            <td style="color:var(--text-xs);font-size:0.72rem;font-family:monospace;">{{ log.id }}</td>
+                            <td>
+                                {% set a = log.action | upper %}
+                                {% if 'UPLOAD' in a %}
+                                    <span class="action-pill pill-upload">📤 {{ log.action }}</span>
+                                {% elif 'DELETE' in a %}
+                                    <span class="action-pill pill-delete">🗑️ {{ log.action }}</span>
+                                {% elif 'LOGIN' == a %}
+                                    <span class="action-pill pill-login">🔓 LOGIN</span>
+                                {% elif 'LOGOUT' in a %}
+                                    <span class="action-pill pill-logout">🚪 LOGOUT</span>
+                                {% elif 'FAILED' in a %}
+                                    <span class="action-pill pill-failed">🚫 {{ log.action }}</span>
+                                {% elif 'AI_ANALYSIS' in a or 'ANALYSIS' in a %}
+                                    <span class="action-pill pill-ai">🤖 {{ log.action }}</span>
+                                {% else %}
+                                    <span class="action-pill pill-logout">{{ log.action }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="color:var(--text-dim);">{{ log.user_id }}</td>
+                            <td style="font-family:monospace;font-size:0.78rem;color:var(--text-dim);">{{ log.target_id[:16] ~ '...' if log.target_id and log.target_id|length > 16 else (log.target_id or '—') }}</td>
+                            <td style="color:var(--warning);font-size:0.78rem;font-family:monospace;">{{ log.ip_address }}</td>
+                            <td style="color:var(--text-xs);font-size:0.78rem;">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" style="text-align:center;color:var(--text-xs);padding:2rem;">No audit records found</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

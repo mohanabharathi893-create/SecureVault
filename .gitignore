@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+ENV/
+
+# Database
+*.db
+*.sqlite3
+
+# Environment variables
+.env
+
+# Storage folders (temp/upload data)
+secure_storage/
+temp_storage/
+
+# Reports and generated PDFs
+*.pdf
+*.docx
+!verified_sample.pdf
+
+# IDEs
+.vscode/
+.idea/

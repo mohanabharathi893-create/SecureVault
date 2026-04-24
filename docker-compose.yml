@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  securevault-app:
+    build: .
+    container_name: securevault-ai-core
+    ports:
+      - "8000:8000"
+    volumes:
+      # Map storage out of container so data persists beyond rebuilds
+      - ./secure_storage:/app/secure_storage
+      - securevault_db:/app/securevault.db
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  securevault_db:

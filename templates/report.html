@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVault | Final Documentation</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        body { background: #0f172a; color: #f8fafc; font-family: 'Inter', sans-serif; line-height: 1.6; }
+        .report-container { max-width: 900px; margin: 4rem auto; padding: 3rem; background: rgba(30, 41, 59, 0.5); backdrop-filter: blur(12px); border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+        .report-header { text-align: center; margin-bottom: 4rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 2rem; }
+        .report-content h1 { color: #60a5fa; margin-top: 2.5rem; }
+        .report-content h2 { color: #94a3b8; margin-top: 2rem; border-left: 4px solid #3b82f6; padding-left: 1rem; }
+        .report-content pre { background: #000; padding: 1.5rem; border-radius: 12px; overflow-x: auto; font-size: 0.9rem; border: 1px solid #334155; }
+        .report-content table { width: 100%; border-collapse: collapse; margin: 2rem 0; }
+        .report-content th, .report-content td { padding: 1rem; border: 1px solid #334155; text-align: left; }
+        .report-content th { background: #1e293b; }
+        .floating-actions { position: fixed; bottom: 2rem; right: 2rem; display: flex; gap: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="report-container">
+        <div class="report-header">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" style="margin-bottom: 1rem;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <h1>Project Documentation</h1>
+            <p>SecureVault Enterprise Edition</p>
+        </div>
+        <div class="report-content">
+            {{ content | safe }}
+        </div>
+    </div>
+
+    <div class="floating-actions">
+        <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+        <a href="/api/download-final-pdf" class="btn btn-primary">Download PDF</a>
+        <a href="/api/download-final-report" class="btn btn-success" style="background: var(--success);">Download DOCX</a>
+    </div>
+</body>
+</html>

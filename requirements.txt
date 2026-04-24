@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+sqlalchemy
+bcrypt
+pyjwt
+cryptography
+opencv-python-headless
+pymupdf
+python-multipart
+jinja2
+numpy
+python-dotenv
+python-docx
+gunicorn
+httptools
+uvloop

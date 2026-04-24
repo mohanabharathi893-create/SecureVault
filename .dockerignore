@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+securevault.db
+securevault.db-journal
+secure_storage/
+venv/
+env/
+.venv/
+.pytest_cache/
+tests/
+test_document.docx
+verified_sample.pdf
