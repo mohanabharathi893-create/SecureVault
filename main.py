@@ -7,9 +7,7 @@ import os
 import uuid
 import datetime
 from typing import List
-from fastapi import FastAPI
 
-app = FastAPI()
 
 import models, database, auth, crypto_utils, verification
 import markdown
